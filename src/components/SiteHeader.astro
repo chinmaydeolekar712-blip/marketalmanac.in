@@ -1,15 +1,49 @@
 ---
+import { mainNav, site } from '../data/site';
+
 const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, ''));
 ---
 
-<header data-pagefind-ignore class="border-b border-neutral-200 dark:border-neutral-800">
+<header
+  data-pagefind-ignore
+  class="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-black/90"
+>
   <div
-    class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8"
+    class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8"
   >
-    <a href="/" class="text-base font-medium tracking-tight hover:underline">Market Almanac</a>
-    <nav aria-label="Main" class="flex items-center gap-5 text-sm text-neutral-600 dark:text-neutral-400">
-      <a href="/" class:list={['hover:text-neutral-950 dark:hover:text-neutral-50', path === '/' && 'text-neutral-950 dark:text-neutral-50']}>Home</a>
-      <a href="/search/" class:list={['hover:text-neutral-950 dark:hover:text-neutral-50', path.startsWith('/search') && 'text-neutral-950 dark:text-neutral-50']}>Search</a>
+    <a href="/" class="group flex items-center gap-3">
+      <span
+        class="grid size-8 place-items-center bg-neutral-950 text-xs font-bold tracking-tight text-white dark:bg-white dark:text-neutral-950"
+        aria-hidden="true">MA</span
+      >
+      <span class="text-sm font-semibold tracking-tight sm:text-base">{site.name}</span>
+    </a>
+
+    <nav aria-label="Main" class="flex items-center gap-1 sm:gap-2">
+      {
+        mainNav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'rounded-sm px-2 py-2 text-xs font-medium transition-colors sm:px-3 sm:text-sm',
+              isActive(item.href)
+                ? 'bg-neutral-100 text-neutral-950 dark:bg-neutral-900 dark:text-white'
+                : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href="/market-study/"
+        class="ml-1 hidden bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 sm:inline-block dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+      >
+        Explore
+      </a>
     </nav>
   </div>
 </header>

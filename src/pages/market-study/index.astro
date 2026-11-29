@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubjectCard from '../../components/SubjectCard.astro';
+import { byOrder } from '../../lib/sort';
+import { site } from '../../data/site';
+
+const subjects = (await getCollection('subjects')).sort(byOrder);
+const topics = await getCollection('topics');
+const resourceCount = topics.reduce((sum, topic) => sum + topic.data.resources.length, 0);
+const playlistCount = topics.reduce(
+  (sum, topic) => sum + topic.data.resources.filter((resource) => resource.format === 'Playlist').length,
+  0,
+);
+const groups = subjects.map((subject) => ({
+  subject,
+  topics: topics.filter((topic) => topic.data.subject.id === subject.id).sort(byOrder),
+}));
+---
+
+<BaseLayout
+  title="Market Study"
+  description="Browse every curated Market Almanac subject and topic, with direct access to all original YouTube videos and playlists."
+  wide
+>
+  <section class="border-b border-neutral-200 pb-12 dark:border-neutral-800">
+    <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500">Dashboard</p>
+    <div class="mt-5 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Market Study</h1>
+        <p class="mt-5 max-w-2xl text-base leading-8 text-neutral-600 dark:text-neutral-400">
+          All curated videos and playlists, arranged as a study map. Choose a subject, open a topic and
+          follow the resources in their original order.
+        </p>
+      </div>
+      <a
+        href="/search/"
+        class="inline-flex w-fit items-center gap-2 border border-neutral-300 px-4 py-3 text-sm font-medium transition-colors hover:border-neutral-950 dark:border-neutral-700 dark:hover:border-white"
+      >
+        Search all resources <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+      {[
+        ['Subjects', subjects.length],
+        ['Topics', topics.length],
+        ['Resources', resourceCount],
+        ['Playlists', playlistCount],
+      ].map(([label, value]) => (
+        <div>
+          <dt class="text-xs uppercase tracking-widest text-neutral-400">{label}</dt>
+          <dd class="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <div class="grid gap-12 pt-12 lg:grid-cols-[240px_1fr] lg:gap-16">
+    <aside class="hidden lg:block" aria-label="Subjects">
+      <div class="sticky top-24">
+        <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500">Subjects</p>
+        <nav class="mt-5 border-l border-neutral-200 dark:border-neutral-800">
+          {
+            groups.map(({ subject, topics: subjectTopics }) => (
+              <a
+                href={`#${subject.id}`}
+                class="group -ml-px block border-l border-transparent py-3 pl-4 text-sm text-neutral-600 transition-colors hover:border-neutral-950 hover:text-neutral-950 dark:text-neutral-400 dark:hover:border-white dark:hover:text-white"
+              >
+                <span class="block">{subject.data.title}</span>
+                <span class="mt-1 block text-xs tabular-nums text-neutral-400">
+                  {subjectTopics.length} topics
+                </span>
+              </a>
+            ))
+          }
+        </nav>
+        <div class="mt-8 border-t border-neutral-200 pt-6 text-xs leading-6 text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+          Curated links open on YouTube. Market Almanac does not host the videos.
+        </div>
+      </div>
+    </aside>
+
+    <div class="space-y-8">
+      {
+        groups.map(({ subject, topics: subjectTopics }) => (
+          <SubjectCard subject={subject} topics={subjectTopics} />
+        ))
+      }
+      <p class="pt-4 text-sm text-neutral-500 dark:text-neutral-400">
+        Problems with a link? Contact {site.email} or call {site.phone}.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

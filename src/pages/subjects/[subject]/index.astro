@@ -2,6 +2,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import PageHeader from '../../../components/PageHeader.astro';
 import TopicRow from '../../../components/TopicRow.astro';
 import EmptyState from '../../../components/EmptyState.astro';
 import { byOrder } from '../../../lib/sort';
@@ -17,29 +18,75 @@ export async function getStaticPaths() {
 
 const { subject } = Astro.props;
 const topics = (await getCollection('topics', ({ data }) => data.subject.id === subject.id)).sort(byOrder);
+const resourceCount = topics.reduce((sum, topic) => sum + topic.data.resources.length, 0);
 ---
 
-<BaseLayout title={subject.data.title} description={subject.data.description}>
-  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: subject.data.title }]} />
-  <h1 class="mt-6 text-2xl font-medium tracking-tight sm:text-3xl">{subject.data.title}</h1>
-  {
-    subject.data.description && (
-      <p class="mt-3 max-w-2xl text-sm text-neutral-600 sm:text-base dark:text-neutral-400">
-        {subject.data.description}
-      </p>
-    )
-  }
+<BaseLayout
+  title={subject.data.title}
+  description={subject.data.description ?? `Browse ${subject.data.title} topics in Market Almanac.`}
+  wide
+>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Market Study', href: '/market-study/' }, { label: subject.data.title }]} />
 
-  <section class="mt-12">
-    <h2 class="text-lg font-medium">Topics</h2>
-    <div class="mt-4 border-t border-neutral-200 dark:border-neutral-800">
-      {
-        topics.length > 0 ? (
-          topics.map((topic) => <TopicRow topic={topic} />)
-        ) : (
-          <EmptyState message="Topics will appear here once they are added." />
-        )
-      }
-    </div>
-  </section>
+  <div class="mt-8">
+    <PageHeader eyebrow="Subject" title={subject.data.title} description={subject.data.description}>
+      <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+        <div>
+          <dt class="text-xs uppercase tracking-widest text-neutral-400">Topics</dt>
+          <dd class="mt-1 text-xl font-semibold tabular-nums">{topics.length}</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-widest text-neutral-400">Resources</dt>
+          <dd class="mt-1 text-xl font-semibold tabular-nums">{resourceCount}</dd>
+        </div>
+      </dl>
+    </PageHeader>
+  </div>
+
+  <div class="grid gap-12 pt-12 lg:grid-cols-[240px_1fr] lg:gap-16">
+    <aside class="hidden lg:block" aria-label="Subject topics">
+      <div class="sticky top-24">
+        <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500">In this subject</p>
+        <nav class="mt-5 border-l border-neutral-200 dark:border-neutral-800">
+          {
+            topics.map((topic) => (
+              <a
+                href={`#${topic.id}`}
+                class="-ml-px block border-l border-transparent py-3 pl-4 text-sm text-neutral-600 transition-colors hover:border-neutral-950 hover:text-neutral-950 dark:text-neutral-400 dark:hover:border-white dark:hover:text-white"
+              >
+                <span class="block">{topic.data.title}</span>
+                <span class="mt-1 block text-xs tabular-nums text-neutral-400">
+                  {topic.data.resources.length} resources
+                </span>
+              </a>
+            ))
+          }
+        </nav>
+        <a
+          href="/market-study/"
+          class="mt-8 inline-block text-sm underline underline-offset-4 hover:no-underline"
+        >
+          ← All subjects
+        </a>
+      </div>
+    </aside>
+
+    <section>
+      <div class="flex items-end justify-between gap-6">
+        <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Topics</h2>
+        <span class="text-xs uppercase tracking-widest text-neutral-400">
+          {topics.length} total
+        </span>
+      </div>
+      <div class="mt-6 border-t border-neutral-200 dark:border-neutral-800">
+        {
+          topics.length > 0 ? (
+            topics.map((topic) => <TopicRow topic={topic} />)
+          ) : (
+            <EmptyState message="Topics will appear here once they are added." />
+          )
+        }
+      </div>
+    </section>
+  </div>
 </BaseLayout>

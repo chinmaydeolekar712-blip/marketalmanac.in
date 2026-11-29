@@ -1,8 +1,65 @@
+---
+import { footerNav, legalNav, site } from '../data/site';
+---
+
 <footer data-pagefind-ignore class="border-t border-neutral-200 dark:border-neutral-800">
-  <div
-    class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-neutral-500 sm:px-6 lg:px-8 dark:text-neutral-400"
-  >
-    <span>Market Almanac</span>
-    <span>Curated learning resources, organised by subject and topic.</span>
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div>
+        <div class="flex items-center gap-3">
+          <span
+            class="grid size-8 place-items-center bg-neutral-950 text-xs font-bold tracking-tight text-white dark:bg-white dark:text-neutral-950"
+            aria-hidden="true">MA</span
+          >
+          <span class="text-base font-semibold tracking-tight">{site.name}</span>
+        </div>
+        <p class="mt-4 max-w-sm text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          A curated study map for the stock market. Subjects, topics and original YouTube resources,
+          organised in one calm place.
+        </p>
+        <p class="mt-6 text-xs uppercase tracking-widest text-neutral-400">Contact us</p>
+        <div class="mt-3 space-y-2 text-sm">
+          <a href={site.phoneHref} class="block hover:underline">{site.phone}</a>
+          <a href={site.emailHref} class="block break-all hover:underline">{site.email}</a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-500">Navigate</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          {
+            footerNav.map((item) => (
+              <li>
+                <a href={item.href} class="text-neutral-600 hover:underline dark:text-neutral-400">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-500">Legal</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          {
+            legalNav.map((item) => (
+              <li>
+                <a href={item.href} class="text-neutral-600 hover:underline dark:text-neutral-400">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-12 flex flex-col gap-3 border-t border-neutral-200 pt-6 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800 dark:text-neutral-400"
+    >
+      <span>© {new Date().getFullYear()} {site.name}. All rights reserved.</span>
+      <span>Educational resources only. Not financial advice.</span>
+    </div>
   </div>
 </footer>

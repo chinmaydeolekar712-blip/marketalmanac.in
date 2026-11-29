@@ -2,38 +2,230 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SubjectRow from '../components/SubjectRow.astro';
-import EmptyState from '../components/EmptyState.astro';
+import FaqSection from '../components/FaqSection.astro';
 import { byOrder } from '../lib/sort';
+import { faqGroups, homeArticle, site } from '../data/site';
 
 const subjects = (await getCollection('subjects')).sort(byOrder);
-const rows = await Promise.all(
-  subjects.map(async (subject) => ({
-    subject,
-    topicCount: (await getCollection('topics', ({ data }) => data.subject.id === subject.id)).length,
-  })),
+const topics = await getCollection('topics');
+const resourceCount = topics.reduce((sum, topic) => sum + topic.data.resources.length, 0);
+const playlistCount = topics.reduce(
+  (sum, topic) => sum + topic.data.resources.filter((resource) => resource.format === 'Playlist').length,
+  0,
 );
+const rows = subjects.map((subject) => ({
+  subject,
+  topicCount: topics.filter((topic) => topic.data.subject.id === subject.id).length,
+}));
+const articleWords = homeArticle.paragraphs.join(' ').trim().split(/\s+/).length;
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: site.name,
+      url: `${site.url}/`,
+      description: site.description,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${site.url}/search/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'Organization',
+      name: site.name,
+      url: site.url,
+      telephone: site.phone,
+      email: site.email,
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqGroups.flatMap((group) =>
+        group.items.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      ),
+    },
+  ],
+};
+
+const features = [
+  {
+    number: '01',
+    title: 'Basics first',
+    text: 'Start with the stock market, futures, options, technical analysis, mutual funds and fundamental analysis.',
+    href: '/market-study/',
+  },
+  {
+    number: '02',
+    title: 'Study by topic',
+    text: 'Move from a broad subject into focused topics such as candlesticks, valuation, Greeks or intraday strategies.',
+    href: '/market-study/',
+  },
+  {
+    number: '03',
+    title: 'Original links',
+    text: 'Every thumbnail opens the original YouTube resource. Playlists stay playlists, and videos stay videos.',
+    href: '/search/',
+  },
+  {
+    number: '04',
+    title: 'Language clarity',
+    text: 'English and Hindi sections are shown only where they were explicitly part of the curated source.',
+    href: '/#about',
+  },
+];
 ---
 
-<BaseLayout title="Market Almanac" description="A curated directory of stock-market learning resources, organised by subject and topic.">
-  <section>
-    <h1 class="text-2xl font-medium tracking-tight sm:text-3xl">Market Almanac</h1>
-    <p class="mt-3 max-w-2xl text-sm text-neutral-600 sm:text-base dark:text-neutral-400">
-      A curated directory of stock-market learning resources, organised by subject and topic.
-    </p>
+<BaseLayout
+  title={site.name}
+  description="Market Almanac is a curated, subject-wise directory of stock-market learning videos and playlists, organised for focused study."
+  wide
+  jsonLd={faqJsonLd}
+>
+  <section
+    class="-mx-4 bg-neutral-950 text-white sm:-mx-6 lg:-mx-8 dark:bg-neutral-900"
+    data-pagefind-ignore
+  >
+    <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
+        Free study map · Indian markets
+      </p>
+      <h1 class="mt-6 max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+        Your market edge, <span class="text-neutral-400">organised.</span>
+      </h1>
+      <p class="mt-7 max-w-2xl text-base leading-8 text-neutral-300 sm:text-lg">
+        Market Almanac turns scattered YouTube links into a calm study path. Explore subjects, open a
+        topic and learn from curated videos and playlists without losing your place.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <a
+          href="/market-study/"
+          class="bg-white px-5 py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-300"
+        >
+          Explore Market Study →
+        </a>
+        <a
+          href="/search/"
+          class="border border-neutral-700 px-5 py-3 text-sm font-medium text-white transition-colors hover:border-neutral-400"
+        >
+          Search resources
+        </a>
+      </div>
+      <dl class="mt-16 grid grid-cols-2 gap-px overflow-hidden border border-neutral-800 bg-neutral-800 sm:grid-cols-4">
+        {[
+          ['Subjects', subjects.length],
+          ['Topics', topics.length],
+          ['Resources', resourceCount],
+          ['Playlists', playlistCount],
+        ].map(([label, value]) => (
+          <div class="bg-neutral-950 px-5 py-6 dark:bg-neutral-900">
+            <dt class="text-xs uppercase tracking-widest text-neutral-500">{label}</dt>
+            <dd class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   </section>
 
-  <section class="mt-12">
-    <h2 class="text-lg font-medium">Subjects</h2>
-    <div class="mt-4 border-t border-neutral-200 dark:border-neutral-800">
+  <section class="pt-20">
+    <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500">What to expect</p>
+    <div class="mt-6 flex flex-col gap-6 border-b border-neutral-200 pb-14 sm:flex-row sm:items-end sm:justify-between dark:border-neutral-800">
+      <h2 class="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+        Everything you need to begin, in one place.
+      </h2>
+      <p class="max-w-md text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        No account. No noise. Just a structured directory of learning material you can open at your
+        own pace.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-px bg-neutral-200 sm:grid-cols-2 lg:grid-cols-4 dark:bg-neutral-800">
       {
-        rows.length > 0 ? (
-          rows.map(({ subject, topicCount }) => (
-            <SubjectRow subject={subject} topicCount={topicCount} />
-          ))
-        ) : (
-          <EmptyState message="Subjects will appear here once the directory is populated." />
-        )
+        features.map((feature) => (
+          <a href={feature.href} class="group flex min-h-64 flex-col justify-between bg-white p-6 transition-colors hover:bg-neutral-50 dark:bg-black dark:hover:bg-neutral-950">
+            <div class="flex items-start justify-between">
+              <span class="text-xs font-semibold tabular-nums text-neutral-400">{feature.number}</span>
+              <span class="text-lg text-neutral-400 transition-transform group-hover:translate-x-1">→</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold tracking-tight">{feature.title}</h3>
+              <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-400">{feature.text}</p>
+            </div>
+          </a>
+        ))
       }
     </div>
   </section>
+
+  <section class="py-20">
+    <div class="grid gap-12 lg:grid-cols-[280px_1fr]">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500">How it works</p>
+        <h2 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">A simple way to study.</h2>
+      </div>
+      <ol class="divide-y divide-neutral-200 border-y border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+        {[
+          ['Choose a subject', 'Begin with the area you want to understand, from market basics to trading psychology.'],
+          ['Open a topic', 'Each subject breaks into focused topics with resources in the original curated order.'],
+          ['Watch and return', 'Open the original YouTube link, then come back to the topic for the next resource.'],
+        ].map(([title, text], index) => (
+          <li class="grid gap-4 py-7 sm:grid-cols-[80px_220px_1fr] sm:items-baseline">
+            <span class="text-xs font-semibold tabular-nums text-neutral-400">0{index + 1}</span>
+            <h3 class="text-lg font-medium tracking-tight">{title}</h3>
+            <p class="text-sm leading-6 text-neutral-600 dark:text-neutral-400">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="border-t border-neutral-200 pt-16 dark:border-neutral-800">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500">Study map</p>
+        <h2 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Start with a subject.</h2>
+      </div>
+      <a href="/market-study/" class="text-sm font-medium underline underline-offset-4">
+        Open full Market Study →
+      </a>
+    </div>
+    <div class="mt-8 border-t border-neutral-200 dark:border-neutral-800">
+      {rows.map(({ subject, topicCount }) => <SubjectRow subject={subject} topicCount={topicCount} />)}
+    </div>
+  </section>
+
+  <section id="about" class="scroll-mt-24 border-t border-neutral-200 pt-16 dark:border-neutral-800">
+    <details class="group border-y border-neutral-200 py-2 dark:border-neutral-800" open>
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 marker:hidden"
+      >
+        <span>
+          <span class="block text-xs font-semibold uppercase tracking-widest text-neutral-500">About</span>
+          <span class="mt-3 block text-2xl font-semibold tracking-tight sm:text-3xl">
+            {homeArticle.title}
+          </span>
+          <span class="mt-2 block text-sm text-neutral-500">{articleWords} words</span>
+        </span>
+        <span
+          class="grid size-7 shrink-0 place-items-center border border-neutral-300 text-xl leading-none transition-transform group-open:rotate-45 dark:border-neutral-700"
+          aria-hidden="true">+</span
+        >
+      </summary>
+      <div class="max-w-3xl space-y-5 pb-10">
+        {
+          homeArticle.paragraphs.map((paragraph) => (
+            <p class="text-base leading-8 text-neutral-700 dark:text-neutral-300">{paragraph}</p>
+          ))
+        }
+      </div>
+    </details>
+  </section>
+
+  <div class="pb-24 pt-16">
+    <FaqSection />
+  </div>
 </BaseLayout>

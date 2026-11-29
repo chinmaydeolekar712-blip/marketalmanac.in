@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="How Market Almanac handles information on this static resource directory."
+>
+  <PageHeader
+    eyebrow="Legal"
+    title="Privacy Policy"
+    description="Market Almanac is a static informational website. This page explains what the site does and does not do with information."
+  />
+
+  <div class="mt-12 max-w-3xl space-y-10 text-sm leading-7 text-neutral-700 dark:text-neutral-300">
+    <p class="text-xs uppercase tracking-widest text-neutral-400">Last updated: 29 November 2026</p>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+        1. What this site does
+      </h2>
+      <p class="mt-3">
+        Market Almanac organises curated stock-market learning links into subjects and topics. It is
+        a read-only directory. You do not need an account to browse it, and the site does not offer
+        sign-ups, payments, comments or user profiles.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+        2. Information you provide
+      </h2>
+      <p class="mt-3">
+        The website itself does not ask you to submit personal information. If you choose to email
+        {site.email} or call {site.phone}, you are contacting us outside the site. We use the
+        information you send only to understand and respond to your message.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+        3. Hosting logs
+      </h2>
+      <p class="mt-3">
+        Market Almanac is hosted as static files on Vercel. Hosting providers commonly record basic
+        technical request data such as IP address, browser type and requested page as part of normal
+        service operation and security. Market Almanac does not maintain its own visitor database.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+        4. Cookies and search
+      </h2>
+      <p class="mt-3">
+        The site does not set advertising or analytics cookies. Search is powered by Pagefind, which
+        builds a static index at deployment time and loads it in your browser when you use the search
+        page. Search queries are processed in your browser and are not submitted to Market Almanac.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+        5. Third-party websites
+      </h2>
+      <p class="mt-3">
+        Resource cards link to YouTube, which has its own privacy practices. When you open a linked
+        video or playlist, YouTube may set cookies or collect data under its own terms. Market
+        Almanac does not control those third-party sites.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
+        6. Updates and contact
+      </h2>
+      <p class="mt-3">
+        This policy may be updated as the site changes. If you have a question about this policy,
+        write to {site.email} or call {site.phone}.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

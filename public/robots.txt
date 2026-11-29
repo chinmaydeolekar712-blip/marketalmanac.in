@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://marketalmanac.in/sitemap.xml
 Sitemap: https://marketalmanac.in/sitemap-index.xml
