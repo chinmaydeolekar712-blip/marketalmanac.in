@@ -1,0 +1,27 @@
+---
+title: "Option Greeks"
+subject: "option-trading"
+order: 2
+resources:
+  - title: "Video 01"
+    url: "https://youtu.be/0nOJoLOzNYI?si=4BFPBidMQvKZxAom"
+    format: "Video"
+  - title: "Video 02"
+    url: "https://youtu.be/Mxs3xB2c2CE?si=IvSzxoeSD54DBpet"
+    format: "Video"
+  - title: "Video 03"
+    url: "https://youtu.be/6LhOFuOrmn8?si=wCHcdDA6V3nb3AtR"
+    format: "Video"
+  - title: "Video 04"
+    url: "https://youtu.be/e-agsilUuuQ?si=IECw_AgE4nbYAuQA"
+    format: "Video"
+  - title: "Video 05"
+    url: "https://youtu.be/_N38PSTzVDU?si=4RjXQiuQPYavgTps"
+    format: "Video"
+  - title: "Video 06"
+    url: "https://youtu.be/E1T1Ns3wo1U?si=4Mjyb3b4ZpXEk-dE"
+    format: "Video"
+  - title: "Video 07"
+    url: "https://youtu.be/3heCcycQLIE?si=sDp9cfL5VQ44DZ53"
+    format: "Video"
+---

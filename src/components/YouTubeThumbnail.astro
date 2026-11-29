@@ -1,0 +1,18 @@
+---
+interface Props {
+  src: string;
+  title: string;
+}
+
+const { src, title } = Astro.props;
+---
+
+<img
+  src={src}
+  alt={`Thumbnail for ${title}`}
+  width="480"
+  height="360"
+  loading="lazy"
+  decoding="async"
+  class="aspect-video w-full bg-neutral-100 object-cover dark:bg-neutral-900"
+/>

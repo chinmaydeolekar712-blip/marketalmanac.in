@@ -1,0 +1,32 @@
+[
+  {
+    "id": "basics-of-all",
+    "title": "Basics of all",
+    "order": 1
+  },
+  {
+    "id": "fundamental-analysis",
+    "title": "Fundamental analysis",
+    "order": 2
+  },
+  {
+    "id": "technical-analysis",
+    "title": "Technical analysis",
+    "order": 3
+  },
+  {
+    "id": "option-trading",
+    "title": "Option trading",
+    "order": 4
+  },
+  {
+    "id": "futures-trading",
+    "title": "Futures trading",
+    "order": 5
+  },
+  {
+    "id": "risk-management-and-psychology-of-trading",
+    "title": "Risk management and psychology of trading",
+    "order": 6
+  }
+]

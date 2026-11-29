@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  subject: CollectionEntry<'subjects'>;
+  topicCount: number;
+}
+
+const { subject, topicCount } = Astro.props;
+---
+
+<a
+  href={`/subjects/${subject.id}/`}
+  class="group block border-b border-neutral-200 py-5 last:border-b-0 dark:border-neutral-800"
+>
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+    <div class="min-w-0">
+      <h3 class="font-medium group-hover:underline">{subject.data.title}</h3>
+      {
+        subject.data.description && (
+          <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{subject.data.description}</p>
+        )
+      }
+    </div>
+    <span class="shrink-0 text-sm tabular-nums text-neutral-500 dark:text-neutral-400">
+      {topicCount} {topicCount === 1 ? 'topic' : 'topics'}
+    </span>
+  </div>
+</a>

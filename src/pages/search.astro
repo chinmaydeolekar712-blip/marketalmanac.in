@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search the Market Almanac resource directory.">
+  <div data-pagefind-ignore>
+    <h1 class="text-2xl font-medium tracking-tight sm:text-3xl">Search</h1>
+    <label for="search-input" class="mt-6 block text-sm text-neutral-600 dark:text-neutral-400">
+      Search subjects, topics and resources
+    </label>
+    <input
+      id="search-input"
+      type="search"
+      autocomplete="off"
+      placeholder="Type to search"
+      class="mt-2 w-full border border-neutral-300 bg-transparent px-3 py-2 text-base outline-none focus:border-neutral-950 dark:border-neutral-700 dark:focus:border-neutral-50"
+    />
+    <ul id="search-results" class="mt-6 border-t border-neutral-200 dark:border-neutral-800"></ul>
+  </div>
+</BaseLayout>
+
+<script>
+  type PagefindHit = { url: string; excerpt: string; meta?: { title?: string } };
+  type PagefindResult = { data: () => Promise<PagefindHit> };
+
+  const input = document.getElementById('search-input') as HTMLInputElement;
+  const results = document.getElementById('search-results') as HTMLUListElement;
+  const pagefindUrl = '/pagefind/pagefind.js';
+  let pagefindPromise: Promise<{ search: (query: string) => Promise<{ results: PagefindResult[] }> }> | undefined;
+
+  input.addEventListener('input', async () => {
+    const query = input.value.trim();
+
+    if (!query) {
+      results.replaceChildren();
+      return;
+    }
+
+    try {
+      pagefindPromise ??= import(/* @vite-ignore */ pagefindUrl);
+      const pagefind = await pagefindPromise;
+      const search = await pagefind.search(query);
+      const hits = await Promise.all(search.results.slice(0, 10).map((result) => result.data()));
+
+      if (hits.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'py-4 text-sm text-neutral-500 dark:text-neutral-400';
+        empty.textContent = 'No results.';
+        results.replaceChildren(empty);
+        return;
+      }
+
+      results.replaceChildren(
+        ...hits.map((hit) => {
+          const item = document.createElement('li');
+          item.className = 'border-b border-neutral-200 py-4 dark:border-neutral-800';
+
+          const link = document.createElement('a');
+          link.href = hit.url;
+          link.className = 'font-medium hover:underline';
+          link.textContent = hit.meta?.title ?? hit.url;
+
+          const excerpt = document.createElement('p');
+          excerpt.className = 'mt-1 text-sm text-neutral-600 dark:text-neutral-400';
+          excerpt.innerHTML = hit.excerpt;
+
+          item.append(link, excerpt);
+          return item;
+        }),
+      );
+    } catch {
+      const message = document.createElement('li');
+      message.className = 'py-4 text-sm text-neutral-500 dark:text-neutral-400';
+      message.textContent = 'Search is available in the deployed build.';
+      results.replaceChildren(message);
+    }
+  });
+</script>
